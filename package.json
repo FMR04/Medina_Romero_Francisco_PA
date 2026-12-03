@@ -1,0 +1,27 @@
+{
+  "name": "medina_romero_francisco_pa",
+  "version": "1.0.0",
+  "description": "Aplicación web de recepción de pacientes con Node.js, Express y MySQL.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/FMR04/Medina_Romero_Francisco_PA.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/FMR04/Medina_Romero_Francisco_PA/issues"
+  },
+  "homepage": "https://github.com/FMR04/Medina_Romero_Francisco_PA#readme",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "mysql2": "^3.26.1"
+  }
+}

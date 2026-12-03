@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f4">
+  <title>Clínica Clara — Recepción</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#inicio" aria-label="Clínica Clara, inicio">
+        <span class="brand-mark">+</span><span>clínica<span class="brand-light">clara</span></span>
+      </a>
+      <p class="sidebar-label">GESTIÓN</p>
+      <nav aria-label="Navegación principal">
+        <a class="nav-link active" href="#pacientes"><span class="nav-icon">▦</span>Pacientes</a>
+        <a class="nav-link" href="#agenda" data-placeholder><span class="nav-icon">◷</span>Agenda <span class="soon">PRONTO</span></a>
+        <a class="nav-link" href="#equipo" data-placeholder><span class="nav-icon">♧</span>Equipo <span class="soon">PRONTO</span></a>
+      </nav>
+      <div class="sidebar-bottom"><div class="help-card"><span class="help-dot"></span><div><strong>Clínica del día</strong><small>Panel de recepción</small></div></div><p>Versión de demostración<br>© 2026 Clínica Clara</p></div>
+    </aside>
+
+    <main id="inicio" class="main-content">
+      <header class="topbar"><div class="breadcrumb">Clínica <span>/</span> <strong>Pacientes</strong></div><div class="user-chip"><span class="avatar">FR</span><span><strong>Francisco Romero</strong><small>Recepción</small></span><span class="chevron">⌄</span></div></header>
+      <section id="pacientes" class="page-content">
+        <div class="heading-row"><div><p class="eyebrow">ÁREA DE RECEPCIÓN</p><h1>Pacientes</h1><p class="subtitle">Consulta y gestiona los registros de tu clínica.</p></div><button id="new-patient-button" class="button button-primary"><span>＋</span> Nuevo paciente</button></div>
+
+        <div class="stats-grid" aria-label="Resumen de pacientes">
+          <article class="stat-card"><span class="stat-icon icon-lilac">♙</span><span class="stat-caption">PACIENTES REGISTRADOS</span><strong id="total-count">—</strong><small>Total en la base de datos</small></article>
+          <article class="stat-card"><span class="stat-icon icon-mint">◷</span><span class="stat-caption">ALTAS DE HOY</span><strong id="today-count">—</strong><small>Nuevos registros de hoy</small></article>
+          <article class="stat-card"><span class="stat-icon icon-peach">✳</span><span class="stat-caption">ÚLTIMA ACTUALIZACIÓN</span><strong class="stat-date" id="last-updated">—</strong><small>Datos sincronizados</small></article>
+        </div>
+
+        <section class="panel" aria-labelledby="list-title">
+          <div class="panel-header"><div><h2 id="list-title">Listado de pacientes</h2><p>Registros de la clínica</p></div><label class="search-box"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="Buscar paciente..." aria-label="Buscar paciente"></label></div>
+          <div id="status-message" class="status-message" role="status" aria-live="polite"></div>
+          <div class="table-wrap"><table><thead><tr><th>PACIENTE</th><th>DNI / NIE</th><th>TELÉFONO</th><th>MOTIVO DE CONSULTA</th><th>FECHA DE ALTA</th></tr></thead><tbody id="patient-rows"></tbody></table></div>
+          <div id="empty-state" class="empty-state" hidden><span>♧</span><strong>No hay pacientes todavía</strong><p>Añade el primer registro para verlo en esta lista.</p><button class="button button-secondary" id="empty-add-button">Registrar paciente</button></div>
+          <div id="no-results" class="empty-state compact" hidden><strong>No se encontraron resultados</strong><p>Prueba con otro nombre, documento o teléfono.</p></div>
+          <footer class="table-footer"><span id="result-count">Cargando registros…</span><button class="refresh-button" id="refresh-button">↻ &nbsp;Actualizar lista</button></footer>
+        </section>
+        <p class="privacy-note"><span>♧</span> Los datos de pacientes son confidenciales. Usa esta aplicación solo en un entorno autorizado.</p>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="patient-dialog" class="patient-dialog">
+    <form id="patient-form" method="dialog" novalidate>
+      <div class="dialog-heading"><div><p class="eyebrow">NUEVO REGISTRO</p><h2>Registrar paciente</h2><p>Completa los datos para añadirlo a la clínica.</p></div><button type="button" class="close-button" id="close-dialog" aria-label="Cerrar">×</button></div>
+      <div class="form-grid">
+        <label>Nombre *<input name="nombre" required maxlength="80" autocomplete="given-name" placeholder="Ej. Laura"></label>
+        <label>Apellidos *<input name="apellidos" required maxlength="120" autocomplete="family-name" placeholder="Ej. García López"></label>
+        <label>DNI / NIE<input name="dni" maxlength="20" placeholder="Ej. 12345678A"></label>
+        <label>Teléfono<input name="telefono" type="tel" maxlength="30" autocomplete="tel" placeholder="Ej. 600 123 456"></label>
+        <label>Correo electrónico<input name="email" type="email" maxlength="150" autocomplete="email" placeholder="nombre@correo.es"></label>
+        <label>Fecha de nacimiento<input name="fecha_nacimiento" type="date" autocomplete="bday"></label>
+        <label class="full-width">Motivo de consulta<input name="motivo_consulta" maxlength="180" placeholder="Ej. Revisión general"></label>
+      </div>
+      <p id="form-error" class="form-error" role="alert"></p>
+      <div class="dialog-actions"><button type="button" class="button button-secondary" id="cancel-dialog">Cancelar</button><button type="submit" class="button button-primary" id="save-patient">Guardar paciente</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
