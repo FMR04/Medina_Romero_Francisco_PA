@@ -10,7 +10,7 @@ Aplicación web sencilla para simular la recepción de una clínica. Incluye int
 ## Preparación de MySQL
 
 1. Abre `database.sql` en MySQL Workbench, conéctate al servidor y ejecútalo con el icono del rayo.
-2. Esto crea la base `clinica_clara` y la tabla `pacientes`.
+2. Esto crea la base `clinica_clara` y las tablas `pacientes` y `citas`. Si ya tenías el proyecto instalado, vuelve a ejecutar el script para añadir la tabla de citas; las tablas existentes no se borran.
 
 ## Instalación y ejecución
 
@@ -25,9 +25,11 @@ No subas `.env` al repositorio: contiene credenciales. `.gitignore` ya excluye e
 
 - `GET /api/pacientes`: devuelve los pacientes en JSON.
 - `POST /api/pacientes`: crea un paciente. Requiere `nombre` y `apellidos`; acepta `dni`, `telefono`, `email`, `fecha_nacimiento` y `motivo_consulta` como campos opcionales.
+- `GET /api/citas?fecha=AAAA-MM-DD`: devuelve las citas de la fecha indicada; sin fecha, devuelve todas.
+- `POST /api/citas`: reserva una cita con `paciente_id`, `fecha`, `hora` y `motivo`.
 
 ## Desarrollo por sprints
 
-1. **Sprint 1 — Interfaz:** panel responsive, formulario y listado con búsqueda.
-2. **Sprint 2 — Persistencia:** endpoints Node.js conectados a MySQL.
-3. **Sprint 3 — Validación y cierre:** revisar altas, campos obligatorios y DNI duplicado.
+1. **Sprint 1 — Registro de pacientes:** panel responsive, alta, listado y búsqueda conectados a MySQL.
+2. **Sprint 2 — Agenda de citas:** reserva vinculada a un paciente y listado filtrado por fecha.
+3. **Sprint 3 — Gestión de citas:** cambio de estado, filtros y validaciones adicionales.

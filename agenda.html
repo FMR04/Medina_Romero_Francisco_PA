@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f4">
+  <title>Agenda — Clínica Clara</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="agenda.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="Clínica Clara, inicio"><span class="brand-mark">+</span><span>clínica<span class="brand-light">clara</span></span></a>
+      <p class="sidebar-label">GESTIÓN</p>
+      <nav aria-label="Navegación principal">
+        <a class="nav-link" href="/"><span class="nav-icon">▦</span>Pacientes</a>
+        <a class="nav-link active" href="/agenda" aria-current="page"><span class="nav-icon">◷</span>Agenda</a>
+        <a class="nav-link" href="#equipo" data-placeholder><span class="nav-icon">♧</span>Equipo <span class="soon">PRONTO</span></a>
+      </nav>
+      <div class="sidebar-bottom"><div class="help-card"><span class="help-dot"></span><div><strong>Clínica del día</strong><small>Panel de recepción</small></div></div><p>Versión de demostración<br>© 2026 Clínica Clara</p></div>
+    </aside>
+    <main class="main-content">
+      <header class="topbar"><div class="breadcrumb">Clínica <span>/</span> <strong>Agenda</strong></div><div class="user-chip"><span class="avatar">FR</span><span><strong>Francisco Romero</strong><small>Recepción</small></span><span class="chevron">⌄</span></div></header>
+      <section class="page-content">
+        <div class="heading-row"><div><p class="eyebrow">ÁREA DE RECEPCIÓN</p><h1>Agenda de citas</h1><p class="subtitle">Reserva y consulta las próximas visitas de la clínica.</p></div></div>
+
+        <section class="panel appointment-panel" aria-labelledby="appointment-form-title">
+          <div class="panel-header"><div><h2 id="appointment-form-title">Reservar una cita</h2><p>Asigna una fecha y hora a un paciente registrado.</p></div></div>
+          <form id="appointment-form" class="appointment-form">
+            <label>Paciente *<select name="paciente_id" id="patient-select" required><option value="">Cargando pacientes…</option></select></label>
+            <label>Fecha *<input name="fecha" id="appointment-date" type="date" required></label>
+            <label>Hora *<input name="hora" type="time" required></label>
+            <label>Motivo de la cita *<input name="motivo" maxlength="180" required placeholder="Ej. Revisión general"></label>
+            <div class="appointment-submit"><p id="appointment-message" class="form-error" role="status" aria-live="polite"></p><button id="save-appointment" class="button button-primary" type="submit"><span>＋</span> Reservar cita</button></div>
+          </form>
+        </section>
+
+        <section class="panel agenda-list-panel" aria-labelledby="appointments-title">
+          <div class="panel-header"><div><h2 id="appointments-title">Citas programadas</h2><p id="appointments-subtitle">Consulta las citas por fecha.</p></div><label class="date-filter">Ver fecha<input id="filter-date" type="date" aria-label="Filtrar citas por fecha"></label></div>
+          <div id="agenda-status" class="status-message" role="status" aria-live="polite"></div>
+          <div id="appointments-table-wrap" class="table-wrap"><table><thead><tr><th>HORA</th><th>PACIENTE</th><th>TELÉFONO</th><th>MOTIVO</th><th>ESTADO</th></tr></thead><tbody id="appointment-rows"></tbody></table></div>
+          <div id="appointments-empty" class="empty-state" hidden><span>◷</span><strong>No hay citas para esta fecha</strong><p>Prueba otra fecha o reserva una cita nueva.</p></div>
+          <footer class="table-footer"><span id="appointment-count">Cargando citas…</span><button class="refresh-button" id="refresh-appointments" type="button">↻ &nbsp;Actualizar lista</button></footer>
+        </section>
+        <p class="privacy-note"><span>♧</span> Los datos de pacientes son confidenciales. Usa esta aplicación solo en un entorno autorizado.</p>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
