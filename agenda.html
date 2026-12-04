@@ -40,10 +40,10 @@
         </section>
 
         <section class="panel agenda-list-panel" aria-labelledby="appointments-title">
-          <div class="panel-header"><div><h2 id="appointments-title">Citas programadas</h2><p id="appointments-subtitle">Consulta las citas por fecha.</p></div><label class="date-filter">Ver fecha<input id="filter-date" type="date" aria-label="Filtrar citas por fecha"></label></div>
+          <div class="panel-header"><div><h2 id="appointments-title">Citas programadas</h2><p id="appointments-subtitle">Consulta las citas por fecha y estado.</p></div><div class="agenda-filters"><label class="date-filter">Ver fecha<input id="filter-date" type="date" aria-label="Filtrar citas por fecha"></label><label class="state-filter">Estado<select id="filter-state" aria-label="Filtrar citas por estado"><option value="">Todos</option><option value="Pendiente">Pendiente</option><option value="Completada">Completada</option><option value="Cancelada">Cancelada</option></select></label></div></div>
           <div id="agenda-status" class="status-message" role="status" aria-live="polite"></div>
-          <div id="appointments-table-wrap" class="table-wrap"><table><thead><tr><th>HORA</th><th>PACIENTE</th><th>TELÉFONO</th><th>MOTIVO</th><th>ESTADO</th></tr></thead><tbody id="appointment-rows"></tbody></table></div>
-          <div id="appointments-empty" class="empty-state" hidden><span>◷</span><strong>No hay citas para esta fecha</strong><p>Prueba otra fecha o reserva una cita nueva.</p></div>
+          <div id="appointments-table-wrap" class="table-wrap"><table><thead><tr><th>HORA</th><th>PACIENTE</th><th>TELÉFONO</th><th>MOTIVO</th><th>ESTADO</th><th>ACTUALIZAR</th></tr></thead><tbody id="appointment-rows"></tbody></table></div>
+          <div id="appointments-empty" class="empty-state" hidden><span>◷</span><strong>No hay citas para estos filtros</strong><p>Cambia la fecha o el estado, o reserva una cita nueva.</p></div>
           <footer class="table-footer"><span id="appointment-count">Cargando citas…</span><button class="refresh-button" id="refresh-appointments" type="button">↻ &nbsp;Actualizar lista</button></footer>
         </section>
         <p class="privacy-note"><span>♧</span> Los datos de pacientes son confidenciales. Usa esta aplicación solo en un entorno autorizado.</p>

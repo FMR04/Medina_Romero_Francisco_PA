@@ -1,6 +1,7 @@
 const patientSelect = document.querySelector("#patient-select");
 const appointmentForm = document.querySelector("#appointment-form");
 const dateFilter = document.querySelector("#filter-date");
+const stateFilter = document.querySelector("#filter-state");
 const appointmentRows = document.querySelector("#appointment-rows");
 const agendaStatus = document.querySelector("#agenda-status");
 const appointmentMessage = document.querySelector("#appointment-message");
@@ -49,24 +50,35 @@ async function loadPatients() {
 
 async function loadAppointments() {
   agendaStatus.textContent = "";
+  agendaStatus.classList.remove("success-message");
   const date = dateFilter.value;
+  const state = stateFilter.value;
   document.querySelector("#appointments-subtitle").textContent = date
-    ? `Citas para el ${formatDate(date)}.`
-    : "Todas las citas programadas.";
+    ? `Citas para el ${formatDate(date)}${state ? ` con estado ${state.toLowerCase()}` : ""}.`
+    : `Todas las fechas${state ? ` con estado ${state.toLowerCase()}` : ""}.`;
   try {
-    const query = date ? `?fecha=${encodeURIComponent(date)}` : "";
-    const response = await fetch(`/api/citas${query}`);
+    const params = new URLSearchParams();
+    if (date) params.set("fecha", date);
+    if (state) params.set("estado", state);
+    const query = params.toString();
+    const response = await fetch(`/api/citas${query ? `?${query}` : ""}`);
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || "No se pudieron cargar las citas");
     appointmentRows.innerHTML = result.map((appointment) => {
       const time = String(appointment.hora).slice(0, 5);
       const name = `${appointment.nombre} ${appointment.apellidos}`;
+      const stateClass = appointment.estado.toLocaleLowerCase("es");
       return `<tr>
         <td class="appointment-time">${escapeHTML(time)}</td>
         <td class="patient-cell">${escapeHTML(name)}</td>
         <td>${escapeHTML(appointment.telefono || "—")}</td>
         <td>${escapeHTML(appointment.motivo)}</td>
-        <td><span class="appointment-status">${escapeHTML(appointment.estado)}</span></td>
+        <td><span class="appointment-status status-${escapeHTML(stateClass)}">${escapeHTML(appointment.estado)}</span></td>
+        <td><select class="appointment-status-select" data-id="${Number(appointment.id)}" aria-label="Cambiar estado de la cita de ${escapeHTML(name)}">
+          <option value="Pendiente" ${appointment.estado === "Pendiente" ? "selected" : ""}>Pendiente</option>
+          <option value="Completada" ${appointment.estado === "Completada" ? "selected" : ""}>Completada</option>
+          <option value="Cancelada" ${appointment.estado === "Cancelada" ? "selected" : ""}>Cancelada</option>
+        </select></td>
       </tr>`;
     }).join("");
     const hasAppointments = result.length > 0;
@@ -83,13 +95,40 @@ async function loadAppointments() {
 
 dateFilter.value = localDate();
 document.querySelector("#appointment-date").value = localDate();
+document.querySelector("#appointment-date").min = localDate();
 document.querySelector("#refresh-appointments").addEventListener("click", loadAppointments);
 dateFilter.addEventListener("change", loadAppointments);
+stateFilter.addEventListener("change", loadAppointments);
 document.querySelectorAll("[data-placeholder]").forEach((link) => link.addEventListener("click", (event) => event.preventDefault()));
+
+appointmentRows.addEventListener("change", async (event) => {
+  const select = event.target.closest(".appointment-status-select");
+  if (!select) return;
+  const { id } = select.dataset;
+  select.disabled = true;
+  agendaStatus.textContent = "";
+  try {
+    const response = await fetch(`/api/citas/${encodeURIComponent(id)}/estado`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ estado: select.value })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || "No se pudo actualizar la cita");
+    await loadAppointments();
+    agendaStatus.classList.add("success-message");
+    agendaStatus.textContent = "Estado de la cita actualizado.";
+  } catch (error) {
+    await loadAppointments();
+    agendaStatus.classList.remove("success-message");
+    agendaStatus.textContent = error.message;
+  }
+});
 
 appointmentForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   appointmentMessage.textContent = "";
+  appointmentMessage.classList.remove("success-message");
   if (!appointmentForm.reportValidity()) return;
   const appointment = Object.fromEntries(new FormData(appointmentForm).entries());
   saveButton.disabled = true;

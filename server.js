@@ -5,6 +5,23 @@ require("dotenv").config();
 const app = express();
 app.use(express.json());
 
+const estadosCita = ["Pendiente", "Completada", "Cancelada"];
+
+function fechaValida(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return year >= 1000 && date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+}
+
+function consultaCitaSql(where) {
+  return `SELECT c.id, c.paciente_id, c.fecha, c.hora, c.motivo, c.estado,
+                 p.nombre, p.apellidos, p.telefono
+          FROM citas c INNER JOIN pacientes p ON p.id = c.paciente_id
+          ${where} ORDER BY c.fecha ASC, c.hora ASC`;
+}
+
 // Sirve solo los tres archivos de la interfaz.
 app.get("/", (req, res) => res.sendFile(__dirname + "/index.html"));
 app.get("/agenda", (req, res) => res.sendFile(__dirname + "/agenda.html"));
@@ -70,19 +87,21 @@ app.post("/api/pacientes", async (req, res) => {
 });
 
 app.get("/api/citas", async (req, res) => {
-  const { fecha } = req.query;
-  if (fecha && !/^\d{4}-\d{2}-\d{2}$/.test(fecha)) {
-    return res.status(400).json({ error: "La fecha debe tener formato AAAA-MM-DD" });
+  const { fecha, estado } = req.query;
+  if (fecha && !fechaValida(fecha)) {
+    return res.status(400).json({ error: "La fecha no es válida; usa el formato AAAA-MM-DD" });
+  }
+  if (estado && !estadosCita.includes(estado)) {
+    return res.status(400).json({ error: "El estado de cita no es válido" });
   }
 
   try {
-    const sql = `SELECT c.id, c.paciente_id, c.fecha, c.hora, c.motivo, c.estado,
-                        p.nombre, p.apellidos, p.telefono
-                 FROM citas c
-                 INNER JOIN pacientes p ON p.id = c.paciente_id
-                 ${fecha ? "WHERE c.fecha = ?" : ""}
-                 ORDER BY c.fecha ASC, c.hora ASC`;
-    const [citas] = await db.execute(sql, fecha ? [fecha] : []);
+    const condiciones = [];
+    const valores = [];
+    if (fecha) { condiciones.push("c.fecha = ?"); valores.push(fecha); }
+    if (estado) { condiciones.push("c.estado = ?"); valores.push(estado); }
+    const where = condiciones.length ? `WHERE ${condiciones.join(" AND ")}` : "";
+    const [citas] = await db.execute(consultaCitaSql(where), valores);
     res.json(citas);
   } catch (error) {
     console.error(error);
@@ -91,16 +110,32 @@ app.get("/api/citas", async (req, res) => {
 });
 
 app.post("/api/citas", async (req, res) => {
-  const { paciente_id, fecha, hora, motivo } = req.body;
+  const { paciente_id, fecha, hora, motivo } = req.body || {};
   const pacienteId = Number(paciente_id);
-  if (!Number.isInteger(pacienteId) || pacienteId < 1 || !fecha || !hora || !motivo?.trim()) {
+  if (!Number.isInteger(pacienteId) || pacienteId < 1 || !fecha || !hora || typeof motivo !== "string" || !motivo.trim()) {
     return res.status(400).json({ error: "Paciente, fecha, hora y motivo son obligatorios" });
   }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || !/^\d{2}:\d{2}$/.test(hora)) {
+  if (!fechaValida(fecha) || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(hora)) {
     return res.status(400).json({ error: "Revisa el formato de fecha u hora" });
+  }
+  if (motivo.trim().length > 180) {
+    return res.status(400).json({ error: "El motivo no puede superar los 180 caracteres" });
   }
 
   try {
+    const [[fechaInfo]] = await db.execute("SELECT CAST(? AS DATE) < CURRENT_DATE() AS pasada", [fecha]);
+    if (fechaInfo.pasada) {
+      return res.status(400).json({ error: "No se pueden reservar citas en fechas pasadas" });
+    }
+    const [duplicadas] = await db.execute(
+      `SELECT id FROM citas
+       WHERE paciente_id = ? AND fecha = ? AND hora = ? AND estado <> 'Cancelada'
+       LIMIT 1`,
+      [pacienteId, fecha, hora]
+    );
+    if (duplicadas.length) {
+      return res.status(409).json({ error: "Ese paciente ya tiene una cita a esa hora" });
+    }
     const [result] = await db.execute(
       "INSERT INTO citas (paciente_id, fecha, hora, motivo) VALUES (?, ?, ?, ?)",
       [pacienteId, fecha, hora, motivo.trim()]
@@ -120,6 +155,27 @@ app.post("/api/citas", async (req, res) => {
         ? "El paciente seleccionado no existe"
         : "No se pudo guardar la cita",
     });
+  }
+});
+
+app.patch("/api/citas/:id/estado", async (req, res) => {
+  const citaId = Number(req.params.id);
+  const { estado } = req.body || {};
+  if (!Number.isInteger(citaId) || citaId < 1) {
+    return res.status(400).json({ error: "El identificador de la cita no es válido" });
+  }
+  if (!estadosCita.includes(estado)) {
+    return res.status(400).json({ error: "El estado debe ser Pendiente, Completada o Cancelada" });
+  }
+
+  try {
+    await db.execute("UPDATE citas SET estado = ? WHERE id = ?", [estado, citaId]);
+    const [citas] = await db.execute(`${consultaCitaSql("WHERE c.id = ?")}`, [citaId]);
+    if (!citas.length) return res.status(404).json({ error: "No se encontró esa cita" });
+    res.json(citas[0]);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "No se pudo actualizar el estado de la cita" });
   }
 });
 
