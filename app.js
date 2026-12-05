@@ -8,6 +8,7 @@ const noResults = document.querySelector("#no-results");
 const dialog = document.querySelector("#patient-dialog");
 const form = document.querySelector("#patient-form");
 let patients = [];
+let editingPatientId = null;
 
 const escapeHTML = (value = "") => String(value).replace(/[&<>"']/g, (char) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -21,7 +22,7 @@ function formatDate(value) {
 
 function render() {
   const query = searchInput.value.trim().toLocaleLowerCase("es");
-  const filtered = patients.filter((patient) => [patient.nombre, patient.apellidos, patient.dni, patient.telefono, patient.motivo_consulta]
+  const filtered = patients.filter((patient) => [patient.nombre, patient.apellidos, patient.dni, patient.telefono, patient.email, patient.motivo_consulta]
     .some((value) => String(value || "").toLocaleLowerCase("es").includes(query)));
   rows.innerHTML = filtered.map((patient) => {
     const name = `${patient.nombre || ""} ${patient.apellidos || ""}`.trim();
@@ -31,6 +32,7 @@ function render() {
       <td>${escapeHTML(patient.dni || "—")}</td><td>${escapeHTML(patient.telefono || "—")}</td>
       <td><span class="reason-tag">${escapeHTML(patient.motivo_consulta || "General")}</span></td>
       <td>${escapeHTML(formatDate(patient.fecha_registro))}</td>
+      <td><button class="edit-patient-button" type="button" data-id="${Number(patient.id)}" aria-label="Editar ficha de ${escapeHTML(name)}">Editar</button></td>
     </tr>`;
   }).join("");
   const today = new Date().toISOString().slice(0, 10);
@@ -59,17 +61,34 @@ async function loadPatients() {
   }
 }
 
-function openDialog() {
+function openDialog(patient = null) {
+  editingPatientId = patient ? Number(patient.id) : null;
+  form.reset();
+  form.querySelectorAll("[name]").forEach((field) => {
+    field.value = patient?.[field.name] ?? "";
+  });
   document.querySelector("#form-error").textContent = "";
+  document.querySelector("#dialog-eyebrow").textContent = patient ? "EDITAR FICHA" : "NUEVO REGISTRO";
+  document.querySelector("#dialog-title").textContent = patient ? "Editar paciente" : "Registrar paciente";
+  document.querySelector("#dialog-description").textContent = patient
+    ? "Actualiza los datos del paciente y guarda los cambios."
+    : "Completa los datos para añadirlo a la clínica.";
+  document.querySelector("#save-patient").textContent = patient ? "Guardar cambios" : "Guardar paciente";
   dialog.showModal();
 }
 
-document.querySelector("#new-patient-button").addEventListener("click", openDialog);
-document.querySelector("#empty-add-button").addEventListener("click", openDialog);
+document.querySelector("#new-patient-button").addEventListener("click", () => openDialog());
+document.querySelector("#empty-add-button").addEventListener("click", () => openDialog());
 document.querySelector("#close-dialog").addEventListener("click", () => dialog.close());
 document.querySelector("#cancel-dialog").addEventListener("click", () => dialog.close());
 document.querySelector("#refresh-button").addEventListener("click", loadPatients);
 searchInput.addEventListener("input", render);
+rows.addEventListener("click", (event) => {
+  const button = event.target.closest(".edit-patient-button");
+  if (!button) return;
+  const patient = patients.find((item) => Number(item.id) === Number(button.dataset.id));
+  if (patient) openDialog(patient);
+});
 document.querySelectorAll("[data-placeholder]").forEach((link) => link.addEventListener("click", (event) => event.preventDefault()));
 
 form.addEventListener("submit", async (event) => {
@@ -80,11 +99,13 @@ form.addEventListener("submit", async (event) => {
   if (!form.reportValidity()) return;
   const patient = Object.fromEntries(new FormData(form).entries());
   Object.keys(patient).forEach((key) => { patient[key] = patient[key].trim() || null; });
+  const patientId = editingPatientId;
+  const editing = patientId !== null;
   saveButton.disabled = true;
   saveButton.textContent = "Guardando…";
   try {
-    const response = await fetch(API_URL, {
-      method: "POST",
+    const response = await fetch(editing ? `${API_URL}/${patientId}` : API_URL, {
+      method: editing ? "PUT" : "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify(patient)
     });
@@ -92,12 +113,14 @@ form.addEventListener("submit", async (event) => {
     if (!response.ok) throw new Error(result.error || "No se pudo guardar el paciente.");
     form.reset();
     dialog.close();
+    editingPatientId = null;
     await loadPatients();
+    statusMessage.textContent = editing ? "Ficha del paciente actualizada." : "Paciente registrado correctamente.";
   } catch (error) {
     errorBox.textContent = error.message || "No se pudo conectar con el servidor. Revisa que esté iniciado.";
   } finally {
     saveButton.disabled = false;
-    saveButton.textContent = "Guardar paciente";
+    saveButton.textContent = editingPatientId !== null ? "Guardar cambios" : "Guardar paciente";
   }
 });
 

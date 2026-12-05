@@ -40,7 +40,7 @@
         <section class="panel" aria-labelledby="list-title">
           <div class="panel-header"><div><h2 id="list-title">Listado de pacientes</h2><p>Registros de la clínica</p></div><label class="search-box"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="Buscar paciente..." aria-label="Buscar paciente"></label></div>
           <div id="status-message" class="status-message" role="status" aria-live="polite"></div>
-          <div class="table-wrap"><table><thead><tr><th>PACIENTE</th><th>DNI / NIE</th><th>TELÉFONO</th><th>MOTIVO DE CONSULTA</th><th>FECHA DE ALTA</th></tr></thead><tbody id="patient-rows"></tbody></table></div>
+          <div class="table-wrap"><table><thead><tr><th>PACIENTE</th><th>DNI / NIE</th><th>TELÉFONO</th><th>MOTIVO DE CONSULTA</th><th>FECHA DE ALTA</th><th>ACCIÓN</th></tr></thead><tbody id="patient-rows"></tbody></table></div>
           <div id="empty-state" class="empty-state" hidden><span>♧</span><strong>No hay pacientes todavía</strong><p>Añade el primer registro para verlo en esta lista.</p><button class="button button-secondary" id="empty-add-button">Registrar paciente</button></div>
           <div id="no-results" class="empty-state compact" hidden><strong>No se encontraron resultados</strong><p>Prueba con otro nombre, documento o teléfono.</p></div>
           <footer class="table-footer"><span id="result-count">Cargando registros…</span><button class="refresh-button" id="refresh-button">↻ &nbsp;Actualizar lista</button></footer>
@@ -52,7 +52,7 @@
 
   <dialog id="patient-dialog" class="patient-dialog">
     <form id="patient-form" method="dialog" novalidate>
-      <div class="dialog-heading"><div><p class="eyebrow">NUEVO REGISTRO</p><h2>Registrar paciente</h2><p>Completa los datos para añadirlo a la clínica.</p></div><button type="button" class="close-button" id="close-dialog" aria-label="Cerrar">×</button></div>
+      <div class="dialog-heading"><div><p class="eyebrow" id="dialog-eyebrow">NUEVO REGISTRO</p><h2 id="dialog-title">Registrar paciente</h2><p id="dialog-description">Completa los datos para añadirlo a la clínica.</p></div><button type="button" class="close-button" id="close-dialog" aria-label="Cerrar">×</button></div>
       <div class="form-grid">
         <label>Nombre *<input name="nombre" required maxlength="80" autocomplete="given-name" placeholder="Ej. Laura"></label>
         <label>Apellidos *<input name="apellidos" required maxlength="120" autocomplete="family-name" placeholder="Ej. García López"></label>

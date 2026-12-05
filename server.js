@@ -86,6 +86,63 @@ app.post("/api/pacientes", async (req, res) => {
   }
 });
 
+app.put("/api/pacientes/:id", async (req, res) => {
+  const pacienteId = Number(req.params.id);
+  const body = req.body || {};
+  const campos = ["dni", "telefono", "email", "fecha_nacimiento", "motivo_consulta"];
+  if (!Number.isInteger(pacienteId) || pacienteId < 1) {
+    return res.status(400).json({ error: "El identificador del paciente no es válido" });
+  }
+  if (typeof body.nombre !== "string" || !body.nombre.trim() ||
+      typeof body.apellidos !== "string" || !body.apellidos.trim()) {
+    return res.status(400).json({ error: "Nombre y apellidos son obligatorios" });
+  }
+  for (const campo of campos) {
+    if (body[campo] != null && typeof body[campo] !== "string") {
+      return res.status(400).json({ error: `El campo ${campo} no es válido` });
+    }
+  }
+
+  const paciente = {
+    nombre: body.nombre.trim(),
+    apellidos: body.apellidos.trim(),
+    dni: body.dni?.trim() || null,
+    telefono: body.telefono?.trim() || null,
+    email: body.email?.trim() || null,
+    fecha_nacimiento: body.fecha_nacimiento?.trim() || null,
+    motivo_consulta: body.motivo_consulta?.trim() || null,
+  };
+  if (paciente.nombre.length > 80 || paciente.apellidos.length > 120 ||
+      paciente.dni?.length > 20 || paciente.telefono?.length > 30 ||
+      paciente.email?.length > 150 || paciente.motivo_consulta?.length > 180) {
+    return res.status(400).json({ error: "Uno de los campos supera la longitud permitida" });
+  }
+  if (paciente.fecha_nacimiento && !fechaValida(paciente.fecha_nacimiento)) {
+    return res.status(400).json({ error: "La fecha de nacimiento no es válida" });
+  }
+  if (paciente.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(paciente.email)) {
+    return res.status(400).json({ error: "El correo electrónico no tiene un formato válido" });
+  }
+
+  try {
+    await db.execute(
+      `UPDATE pacientes SET nombre = ?, apellidos = ?, dni = ?, telefono = ?,
+       email = ?, fecha_nacimiento = ?, motivo_consulta = ? WHERE id = ?`,
+      [paciente.nombre, paciente.apellidos, paciente.dni, paciente.telefono,
+        paciente.email, paciente.fecha_nacimiento, paciente.motivo_consulta, pacienteId]
+    );
+    const [pacientes] = await db.execute("SELECT * FROM pacientes WHERE id = ?", [pacienteId]);
+    if (!pacientes.length) return res.status(404).json({ error: "No se encontró ese paciente" });
+    res.json(pacientes[0]);
+  } catch (error) {
+    console.error(error);
+    const duplicado = error.code === "ER_DUP_ENTRY";
+    res.status(duplicado ? 409 : 500).json({
+      error: duplicado ? "Ese DNI ya pertenece a otro paciente" : "No se pudo actualizar el paciente",
+    });
+  }
+});
+
 app.get("/api/citas", async (req, res) => {
   const { fecha, estado } = req.query;
   if (fecha && !fechaValida(fecha)) {

@@ -5,3 +5,6 @@
 
 /* Sprint 3: filtros y estados de citas */
 .agenda-filters{display:flex;align-items:center;gap:15px}.state-filter{display:grid;grid-template-columns:auto 135px;align-items:center;gap:9px;color:#747d76;font-size:10px;font-weight:600}.state-filter select,.appointment-status-select{height:34px;border:1px solid #e6e9e3;border-radius:6px;background:#fff;padding:0 9px;font:11px "DM Sans",sans-serif;color:var(--ink);outline:0}.appointment-status-select{min-width:118px;height:30px;font-size:10px}.state-filter select:focus,.appointment-status-select:focus{border-color:#82a58e;box-shadow:0 0 0 3px #edf4ee}.appointment-status.status-completada{background:#e8f4eb;color:#467a54}.appointment-status.status-cancelada{background:#f9e9e7;color:#a04f48}.status-message.success-message{color:#397450}@media(max-width:680px){.agenda-filters{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:9px}.date-filter,.state-filter{grid-template-columns:1fr;gap:5px}.state-filter select{width:100%}}
+
+/* Sprint 4: edición de fichas de pacientes */
+.edit-patient-button{border:1px solid #e2e9e2;border-radius:5px;background:#f7faf7;color:#41694f;padding:6px 10px;font:600 10px "DM Sans",sans-serif;cursor:pointer}.edit-patient-button:hover{background:#edf4ee;border-color:#cdddcf}
